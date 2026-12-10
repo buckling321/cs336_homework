@@ -2,7 +2,7 @@
 
 from collections import Counter
 
-from .common import MergeStep, Pair, Sequence, TrainingResult, Word, check_record, initialize
+from .common import MergeStep, Pair, Sequence, TrainingResult, Word, check_record, initialize, adjacent_pairs
 
 
 def count_pairs(words: list[Word]) -> Counter[Pair]:
@@ -12,7 +12,14 @@ def count_pairs(words: list[Word]) -> Counter[Pair]:
     例如 Word((b'a', b'a', b'a'), 3) 对 (b'a', b'a') 贡献 6。
     不计跨 Word 的 pair；不能修改输入。空输入返回空 Counter。
     """
-    raise NotImplementedError("TODO A1: count_pairs")
+
+    counts = Counter()
+    for word in words:
+        local = adjacent_pairs(word.tokens)
+        for pair , c in local.items():
+            counts[pair] += c * word.frequency
+    return counts
+   
 
 
 def select_pair(pair_counts: Counter[Pair]) -> Pair | None:
@@ -21,7 +28,10 @@ def select_pair(pair_counts: Counter[Pair]) -> Pair | None:
     平局按 pair 的 bytes 元组字典序取较大者，而不是按拼接后的 bytes。
     比较规则与插入顺序无关，不能修改输入。
     """
-    raise NotImplementedError("TODO A2: select_pair")
+    if not pair_counts:
+        return None
+    best = max(pair_counts , key = lambda p: (pair_counts[p],p))
+    return best if pair_counts[best] > 0 else None
 
 
 def merge_sequence(sequence: Sequence, pair: Pair) -> Sequence:
@@ -30,7 +40,16 @@ def merge_sequence(sequence: Sequence, pair: Pair) -> Sequence:
     (a,a,a) 合并 (a,a) 得 (aa,a)，不是 (a,aa)，也不是 (aaa,)。
     未命中、空序列和单 token 序列保持不变。不能跨 pre-token 合并。
     """
-    raise NotImplementedError("TODO A3: merge_sequence")
+    result = []
+    i = 0
+    while i < len(sequence):
+        if i + 1 < len(sequence) and sequence[i] == pair[0] and sequence[i + 1] == pair[1]:
+                result.append(pair[0] + pair[1])
+                i += 2;
+        else:
+            result.append(sequence[i])
+            i += 1
+    return tuple(result)
 
 
 def record_merge(result: TrainingResult, pair: Pair) -> None:
@@ -40,7 +59,8 @@ def record_merge(result: TrainingResult, pair: Pair) -> None:
     连续 ID、复用已有词条和同步反向索引。merges 仍须记录本次 pair。
     不要改变已有 ID、trace 或普通字节的映射。
     """
-    raise NotImplementedError("TODO A4: record_merge")
+    result.merges.append(pair)
+    result.register_token(pair[0]+pair[1])
 
 
 def train(

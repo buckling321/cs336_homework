@@ -6,7 +6,7 @@ import regex
 
 from .common import Pair, validate_special_tokens
 from .pretokenize import PATTERN, split_special
-
+from .naive import merge_sequence
 
 class Tokenizer:
     """PDF §2.6：由 vocab / merges 构造，或通过 from_files 读取双文件。"""
@@ -59,7 +59,10 @@ class Tokenizer:
         self.byte_to_id 提供最终 bytes -> ID 映射，可复用 A3。
         不修改词表或 merges；空 bytes 返回空列表。
         """
-        raise NotImplementedError("TODO C1: encode_pretoken")
+        tokens = tuple(bytes([b]) for b in raw)
+        for pair in self.merges:
+            tokens = merge_sequence(tokens, pair)
+        return [self.byte_to_id[t] for t in tokens]
 
     def encode(self, text: str) -> list[int]:
         if not isinstance(text, str):
@@ -79,7 +82,8 @@ class Tokenizer:
         不能逐个 token 解码，因为一个汉字/emoji 的字节可能分布在多个 token 中。
         空输入返回空字符串；未知 ID 抛出 KeyError，不要静默丢弃。
         """
-        raise NotImplementedError("TODO C2: decode")
+        pieces = [self.vocab[i] for i in ids]
+        return b"".join(pieces).decode("utf-8", errors="replace")
 
     def encode_iterable(self, iterable: Iterable[str]) -> Iterator[int]:
         """教师提供：逐项编码、逐项产出，不一次性读入全部输入。
