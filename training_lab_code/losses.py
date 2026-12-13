@@ -17,7 +17,11 @@ def cross_entropy(logits, targets):
     if not flat_targets.numel():
         raise ValueError("不能对空 batch 计算损失")
     mean_loss = None
-    raise NotImplementedError("TODO O1: cross_entropy — 计算 mean_loss")
+    m = flat_logits.max(dim=-1, keepdim=True).values 
+    shifted = flat_logits - m 
+    logsumexp = torch.log(shifted.exp().sum(dim=-1)) 
+    target = target_scores(shifted, flat_targets)
+    mean_loss = (logsumexp - target).mean()
     return mean_loss
 
 
