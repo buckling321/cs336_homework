@@ -9,7 +9,7 @@
 ## 一、代码仓库
 
 - **GitHub 仓库**：<https://github.com/buckling321/cs336_homework>
-- **最终 commit id**：`5359cf5`（M1–M5 全部完成，含选做增量 BPE）
+- **最终 commit id**：`f36e3e6`（M1–M5 全部完成，含选做增量 BPE、编码缓存优化、M5 配置）
 - **README 说明**：仓库 README 已新增「完成情况」章节，列出所有新增/修改的代码文件与对应阶段（见下文第二节）。
 
 ---
