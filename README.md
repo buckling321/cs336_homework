@@ -1,5 +1,36 @@
 # 从分词器到语言模型：五阶段实验
 
+## 学生完成说明
+
+本仓库在课程框架基础上，完成了 M1–M5 五个阶段全部必做任务（共 28 个 TODO）及选做任务（增量 BPE），并通过了全部验收测试（`check m5 --submission` 时 91 个测试全过）。
+
+### 新增/修改的代码文件
+
+| 文件 | 阶段 | 完成内容 |
+|---|---|---|
+| `tokenizer_lab_code/naive.py` | M1 | A1–A4：朴素 BPE（计数/选 pair/非重叠合并/登记） |
+| `tokenizer_lab_code/tokenizer.py` | M1 | C1–C2：编码/解码（含 `lru_cache` 缓存优化） |
+| `tokenizer_lab_code/incremental.py` | M1（选做） | B1–B3：增量 BPE（pair→word 索引 + 差量更新） |
+| `transformer_lab_code/layers.py` | M2 | T1–T6：Linear/Embedding/RMSNorm/SiLU/SwiGLU/softmax |
+| `transformer_lab_code/attention.py` | M2 | T7–T9：注意力/RoPE/因果 mask |
+| `transformer_lab_code/model.py` | M2 | T10–T11：TransformerBlock/TransformerLM |
+| `training_lab_code/losses.py` | M3 | O1：稳定交叉熵 |
+| `training_lab_code/optimizer.py` | M3 | O2–O5：AdamW/学习率调度/梯度裁剪 |
+| `training_lab_code/data.py` | M4 | S1：get_batch 数据采样 |
+| `training_lab_code/student.py` | M4 | S2–S3：train_step/加权验证损失 |
+| `generation_lab_code/sampling.py` | M4 | G1–G3：last_logits/temperature/top-p 采样 |
+| `configs/m5_silu.json` | M5 | 新增的 SiLU 候选配置 |
+
+### commit 记录
+
+- `e8b0297` M1（A/C 版）
+- `0edc271` M2
+- `85de8bc` M3
+- `510129e` M4
+- `5359cf5` M1 选做 B 版（增量 BPE）
+
+---
+
 本仓库是基于 Stanford CS336 Assignment 1 的课程版。你将补齐关键算法，逐步得到一个可以训练、恢复和生成文本的语言模型。Python/PyTorch 的工程框架、测试接线、数据管理和日志工具已经提供。课程平台已经配置环境，无需重新安装。
 
 **所有阶段在同一个分支、同一套代码中完成。后面的阶段直接调用你前面写的实现，没有附带前面阶段的答案。** 每完成一个阶段提交一次 Git commit；如需标记提交，可使用 `m1-submission` 等 tag，不必切换 milestone 分支。

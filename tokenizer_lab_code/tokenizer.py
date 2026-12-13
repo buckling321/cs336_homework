@@ -1,6 +1,7 @@
 """C 部分：两版共用的编码器；填写 C1、C2。"""
 
 from collections.abc import Iterable, Iterator
+from functools import lru_cache
 
 import regex
 
@@ -52,6 +53,7 @@ class Tokenizer:
         vocab, merges = load_vocab_merges(vocab_filepath, merges_filepath)
         return cls(vocab, merges, special_tokens)
 
+    @lru_cache(maxsize=None)
     def encode_pretoken(self, raw: bytes) -> list[int]:
         """TODO C1：把一个普通 pre-token 的 bytes 编码为 token IDs。
 
